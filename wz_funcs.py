@@ -1,3 +1,7 @@
+factions = []
+gamemaps = []
+matchTypes = []
+
 def record():
     print("record test")
     return "record test"
@@ -21,3 +25,113 @@ def rmvRP():
 def setRP():
     print("set rp test")
     return "set rp test"
+
+def msgDecoderFail(msg, file):
+    #write message to file
+    return
+
+def msgDecoder(msg):
+    #create fail log
+
+    #split msg into lines
+    lines = msg.split('\n')
+
+    # analyse line 1 for involved factions and other info
+    matchtype = ""
+    involvedfactions = []
+    involvedfactions_rp = []
+    date = ""
+    gamemap = ""
+    conflictlvl = 0
+
+    word = ""
+    part = 0
+    for char in lines[0]:
+        word += char
+        if char == ' ':
+            if part == 0:
+                for mt in matchTypes:
+                    if mt == word + " ":
+                        matchtype = word
+                        part = 1
+                        word = ""
+            if part == 1:
+                if word == "started by " or "and " or "against ":
+                    word = ""
+                if word == "during ":
+                    word = ""
+                    part = 2
+                for fac in factions:
+                    if fac == word + " ":
+                        involvedfactions.append(word)
+                        word = ""
+            if part == 2:
+                date = word
+                word = ""
+                part = 3
+            if part == 3:
+                if word == "at ":
+                    word = ""
+                    part = 4
+            if part == 4:
+                for gms in gamemaps:
+                    if gms == word + ".":
+                        gamemap = word
+
+    #error checking lol
+    if matchtype == "" or date == "" or gamemap == "" or involvedfactions == []:
+        msgDecoderFail(msg)
+        return
+
+    # code for following lines
+    # look for "RP and suffered"
+    for line in lines[1:]:
+
+        # parse conflict level line in record
+        if "Conflict level:" in line:
+            tempcl = ""
+            spcount = 0
+            for char in reversed(line):
+                if spcount == 0:
+                    tempcl += char
+                    if char == " ":
+                        spcount = 1
+            conflictlvl = reversed(tempcl)
+
+        # parse RP gain/loss line in record
+        if "RP and suffered:" in line:
+            # initialize involvedfactions_rp array so its same size as involvedfactions
+            for involvedfactions.len in involvedfactions_rp:
+                involvedfactions.append(0)
+
+            word2 = ""
+            rpgain = 1
+            invfac_arr_index = 0
+            for char in line:
+                word2 += char
+                arrpos = 0
+                arrpos_confirmed = 0
+                part2 = 0
+                if char == " ":
+                    if part2 == 0:
+                        for involvedfactions.len in involvedfactions:
+                            if involvedfactions[arrpos] == word + " ":
+                                arrpos_confirmed = arrpos
+                                part2 = 1
+                                word2 = ""
+                            arrpos += 1
+                    if part2 == 1:
+                        if word2 == "lost ":
+                            rpgain = 0
+                        part2 = 2
+                        word = ""
+                    if part2 == 2:
+                        word = word.replace(" ", "")
+                        involvedfactions_rp[arrpos_confirmed] = word
+                        word = ""
+                        part2 = 3
+
+                    # go here to add casualty count
+
+    if conflictlvl == 0 or part2 != 3:
+        msgDecoderFail(msg,logfile)

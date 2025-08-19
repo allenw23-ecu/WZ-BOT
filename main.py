@@ -5,6 +5,10 @@ import asset
 
 DISCORD_TOKEN = "MTQwNzE3NjU0NjI4MzY4ODEwMQ.GlXPc-.y78fFHP8HJiV3mA4_DtC7wXubwMZD7pnNgU2ro"
 
+# initialise content lists
+faction.load_factions()
+asset.load_assets()
+
 client = discord.Client(intents=discord.Intents.all())
 
 @client.event
@@ -22,6 +26,7 @@ async def on_ready():
 async def on_message(message):
 
     # prevent bot from replying to self
+    print(message.author, message.content)
     if message.author == client.user:
         return
 
