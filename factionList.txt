@@ -1,0 +1,15 @@
+Lordborne,LB,50
+Aiden's Army,AA,50
+Primal Morphs,PM,50
+Rainbow Legion,RL,50
+Oristar,ORISTAR,50
+Deepstone,DS,50
+Lightning Angel Republic,LAR,50
+Inward's Demons,ID,50
+Shuriya,SHURIYA,50
+Invisible Kingdom Halla,HALLA,50
+Prism,PRISM,50
+Raizao Corporation,RAIZAO,50
+Air Tribe,AT,50
+Excaliber Defense,ED,50
+
