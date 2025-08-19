@@ -1,6 +1,17 @@
+from datetime import datetime
+
 factions = []
 gamemaps = []
 matchTypes = []
+
+class match:
+    def __init__(self, factionarray, rparray, date, gamemap, gametype, clvl):
+        facarr = factionarray
+        rparr = rparray
+        date = date
+        gmap = gamemap
+        gtype = gametype
+        clvl = clvl
 
 def record():
     print("record test")
@@ -28,10 +39,16 @@ def setRP():
 
 def msgDecoderFail(msg, file):
     #write message to file
+    with open(file, "w") as file:
+        file.write(msg + "\n\n")
     return
 
 def msgDecoder(msg):
     #create fail log
+    filename = "fail_log_"+datetime.now().strftime("%Y%m%d-%H%M%S")+".txt"
+    with open(filename, "w") as file:
+        filemsg = filename + "\n"
+        file.write(filemsg)
 
     #split msg into lines
     lines = msg.split('\n')
@@ -80,7 +97,7 @@ def msgDecoder(msg):
 
     #error checking lol
     if matchtype == "" or date == "" or gamemap == "" or involvedfactions == []:
-        msgDecoderFail(msg)
+        msgDecoderFail(msg,filename)
         return
 
     # code for following lines
@@ -127,11 +144,22 @@ def msgDecoder(msg):
                         word = ""
                     if part2 == 2:
                         word = word.replace(" ", "")
+                        if rpgain == 0:
+                            word = "-" + word
                         involvedfactions_rp[arrpos_confirmed] = word
                         word = ""
                         part2 = 3
-
                     # go here to add casualty count
-
+    # error handling 2 lol
     if conflictlvl == 0 or part2 != 3:
-        msgDecoderFail(msg,logfile)
+        msgDecoderFail(msg,filename)
+
+    print(matchtype, date, gamemap, involvedfactions, involvedfactions_rp, conflictlvl)
+    tempmatch = match(involvedfactions,involvedfactions_rp,date,gamemap,matchtype,conflictlvl)
+    # perhaps take all those outputs and make a gamematch class
+    # then return that class
+    # then process that class data as need to export wherever
+    return tempmatch
+
+def matchExport(match):
+    stuff = 1
