@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "mc-warzone-bot-spreadsheet",
+  "private_key_id": "0ebb2db0c8a7f8115bfa274ed2bd266fe96908ea",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC4DcHk4g4IEe64\nsk/fSHu6DsDZ7Zm6Vuf2k3CZSU5zEsgsP+GunX46nHz0BbuRQWwBpdkNL8bAnRf4\nM0okuxJK9JUlvY7heTjcUHwoTzMBeURMdfjtKKOoD6oKYKRb+o2XdOQqm1Krfpj3\n3syAo74xmqTbbPJJ97I4O5odgiLxbRWMOf9YZ2P+j3ZG4cP4qNgt18VFu/5dlGyD\nXfUD5x4rjcYzKJGa5gQxZnK3s+L8rfmMtV9ROOLsLCOTFEfj9Jnqyd3Hxs9DS/kL\nmjErMNhcwV0HQjS5X0edtsTMr70r4gi+RdwM6ng5jUhsHPa1KZ2gJntCOIYzas9B\nOrSD+yhTAgMBAAECggEACnwyJw1fukL3RAtYdIJnFgbgIqof/1cTGN92Yy0jbHfN\n8oNjInTza3hdv/MRp+k/s2pUzqUBoBhy9J9LYoNLu/xqAL/nQ14KCLcHE67LW5Ki\neu6fkzck956I09WEl37TESVGGE1H7OAl670EDnIFlELYkG2I8gDL5Ns0YOj4f6Nc\nAtoZB5GlC3ibrwxm2M+KDOVjsJENXBhs4SdqSBAQWkbAFl7yNBHnGugdQd4DFiw3\niugG8kP3zjotjwegAdgIovFq0KUcPBqx531c47ms1rc2BEmLRk3MmdBQ8OP73XLX\nss0ZOz8vwSGBlc6/go0B1vGUnJbwrq/WztVsdPUIKQKBgQDanG16wDixjVWqTmYv\nbipO66DuBQKNfAD2O7OPscH1hW3moQhp4SreDeRxR8nGy8ZCYXNbL4myMXeo2SWG\nEEFDifXSF3bBTNdqEhc51T2lsZXr8U4WXOGD/mSmVErIDw24z5Vf1kgqxdSfUc60\n2W92/8H2h9eNfC1sz8eMeYZaSwKBgQDXiEmYQxyExI9kzH2B4DZpab994IGhn4Zv\njgfkp2LgSTUR/pk1ISi+Vtm6Q7QmZSInv/GPrrN4k1kO42dmkIj2qIwQwi4NiV4r\nmz79KHNQQ2wevDpLSLRIVCQpJxyZrmuHmZwnBx8qW4h5+YqcJHFWuwl0tKZYFe5k\n5lfP3r6lGQKBgBsMketHT3yAnWHmM3SY7/k15IKu8gLpngDZoD0eZH5plRCdSjo3\nlyNEmsh9dnT3j7906V4WAraeskydGax95GVj85ucNaBzTpAcTu1j+i2/TGqWP/A6\na9j2KCQAeARLAIqmfLgP/nv0YHuaFrZ/1O/nc2t6oWwrOj+lce5qtvoDAoGBALK7\nTyRYCu9CvRK+zRmFoDmcOvMc2QL5chdSNdN0x3bs3niUo+I+JDZreVSQTnVEiqVh\n8+TN4ACOWF0TUSzpkNrS/IvtKxmIn7ITpJF1GOMndiKqvsCtgusz82S5DWuYC43A\nYZCvxDVxAGT9/ebsBZ0Br567K/KCBVZg+dLkiT4JAoGBAIw9hd8jIyYac431kv8M\nY11q/GCZwiAowWzzu3CzBaf2e6vEZ6GfL4TSBwhklHRSj+0lYny1aHYR2yg6KOcd\nUw+pMsY2rK+O8A8DXmyA5TESo5++6Dg7KSuS+5ELX0JFfAKpaaFdOF+5ZRWQmdFc\nTMncFZBL32n3GGx8SNqu4vpD\n-----END PRIVATE KEY-----\n",
+  "client_email": "wzbot2025@mc-warzone-bot-spreadsheet.iam.gserviceaccount.com",
+  "client_id": "117557000045057867593",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/wzbot2025%40mc-warzone-bot-spreadsheet.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

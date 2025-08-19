@@ -2,12 +2,12 @@ import discord
 import wz_funcs
 import faction
 import asset
+from wz_funcs import matchExport, msgDecoder
 
 DISCORD_TOKEN = "MTQwNzE3NjU0NjI4MzY4ODEwMQ.GlXPc-.y78fFHP8HJiV3mA4_DtC7wXubwMZD7pnNgU2ro"
-
+RECORD_CHANNEL_ID = "799556369929207828"
 # initialise content lists
-faction.load_factions()
-asset.load_assets()
+
 
 client = discord.Client(intents=discord.Intents.all())
 
@@ -38,9 +38,17 @@ async def on_message(message):
             await message.channel.send('Hello')
 
         # wz match record code
-        if message.content == '!wz record' or message.content == '!wz Record':
-            record = wz_funcs.record()
-            await message.channel.send(record)
+        if message.content == '!wz record/all':
+            channel = client.get_channel(RECORD_CHANNEL_ID)
+            if channel is None:
+                print("Channel not found. Check your ID or bot's permissions.")
+                await client.close()
+                return
+
+            print(f"Reading messages from: #{channel.name}")
+            # Fetch all messages (as many as allowed)
+            async for message in channel.history(limit=None, oldest_first=True):
+                await matchExport(msgDecoder(message))
 
         #wz bot content lists interaction functionality
         if message.content == '!wz addAsset':

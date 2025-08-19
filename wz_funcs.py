@@ -1,17 +1,21 @@
 from datetime import datetime
+import gspread
+
+gc = gspread.service_account(filename='mc-warzone-bot-spreadsheet-0ebb2db0c8a7.json')
 
 factions = []
 gamemaps = []
 matchTypes = []
 
 class match:
-    def __init__(self, factionarray, rparray, date, gamemap, gametype, clvl):
+    def __init__(self, factionarray, rparray, date, gamemap, gametype, clvl, atkers):
         facarr = factionarray
         rparr = rparray
         date = date
         gmap = gamemap
         gtype = gametype
         clvl = clvl
+        atks = atkers
 
 def record():
     print("record test")
@@ -60,6 +64,8 @@ def msgDecoder(msg):
     date = ""
     gamemap = ""
     conflictlvl = 0
+    atks = 0
+    facCount = 0
 
     word = ""
     part = 0
@@ -73,15 +79,20 @@ def msgDecoder(msg):
                         part = 1
                         word = ""
             if part == 1:
-                if word == "started by " or "and " or "against ":
+                if word == "started by " or "and ":
                     word = ""
-                if word == "during ":
+                elif word == "against ":
+                    atks = facCount
+                    word = ""
+                elif word == "during ":
                     word = ""
                     part = 2
-                for fac in factions:
-                    if fac == word + " ":
-                        involvedfactions.append(word)
-                        word = ""
+                else:
+                    for fac in factions:
+                        if fac == word + " ":
+                            involvedfactions.append(word)
+                            word = ""
+                            facCount += 1
             if part == 2:
                 date = word
                 word = ""
@@ -154,12 +165,37 @@ def msgDecoder(msg):
     if conflictlvl == 0 or part2 != 3:
         msgDecoderFail(msg,filename)
 
-    print(matchtype, date, gamemap, involvedfactions, involvedfactions_rp, conflictlvl)
-    tempmatch = match(involvedfactions,involvedfactions_rp,date,gamemap,matchtype,conflictlvl)
+    print(matchtype, date, gamemap, involvedfactions, involvedfactions_rp, conflictlvl, atks)
+    tempmatch = match(involvedfactions,involvedfactions_rp,date,gamemap,matchtype,conflictlvl, atks)
     # perhaps take all those outputs and make a gamematch class
     # then return that class
     # then process that class data as need to export wherever
     return tempmatch
 
 def matchExport(match):
-    stuff = 1
+    factionarray = match.factionarray
+    rparr = match.rparray
+    date = match.date
+    gamemap = match.gamemap
+    gametype = match.gametype
+    clvl = match.clvl
+    atks = match.atks
+
+    export_arr = [date,gamemap,gametype,clvl]
+    counter = 0
+    for factionarray.len in factionarray:
+        export_arr.append(factionarray[counter])
+        export_arr.append(rparr[counter])
+        if counter < atks:
+            export_arr.append("atk")
+        else:
+            export_arr.append("def")
+        counter += 1
+
+    spreadsheet = gc.open("WZ RECORDS INFO")
+    worksheet = spreadsheet.worksheet("Matches")
+    worksheet.insert_row(export_arr)
+
+    return
+
+
