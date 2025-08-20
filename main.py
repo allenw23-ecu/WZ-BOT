@@ -2,12 +2,13 @@ import discord
 import wz_funcs
 import faction
 import asset
-from wz_funcs import matchExport, msgDecoder
+from wz_funcs import matchExport, msgDecoder, fail_log_init
 
 DISCORD_TOKEN = "MTQwNzE3NjU0NjI4MzY4ODEwMQ.GlXPc-.y78fFHP8HJiV3mA4_DtC7wXubwMZD7pnNgU2ro"
-RECORD_CHANNEL_ID = "799556369929207828"
+RECORD_CHANNEL_ID = 799556369929207828
+LOGFILE = fail_log_init()
 # initialise content lists
-
+wz_funcs.loadContentLists()
 
 client = discord.Client(intents=discord.Intents.all())
 
@@ -38,7 +39,7 @@ async def on_message(message):
             await message.channel.send('Hello')
 
         # wz match record code
-        if message.content == '!wz record/all':
+        if message.content == '!wz rec':
             channel = client.get_channel(RECORD_CHANNEL_ID)
             if channel is None:
                 print("Channel not found. Check your ID or bot's permissions.")
@@ -46,27 +47,24 @@ async def on_message(message):
                 return
 
             print(f"Reading messages from: #{channel.name}")
+            await message.channel.send("Reading messages from: #" + channel.name + "\n")
             # Fetch all messages (as many as allowed)
             async for message in channel.history(limit=None, oldest_first=True):
-                await matchExport(msgDecoder(message))
+                wz_funcs.recorder(message,LOGFILE)
 
-        #wz bot content lists interaction functionality
-        if message.content == '!wz addAsset':
-            assetMsg = wz_funcs.addAsset()
-            await message.channel.send(assetMsg)
-        if message.content == '!wz addFaction':
-            factionMsg = wz_funcs.addFaction()
-            await message.channel.send(factionMsg)
-        if message.content == '!wz addRP':
-            rpmsg = wz_funcs.addRP()
-            await message.channel.send(rpmsg)
-        if message.content == '!wz rmvRP':
-            rpmsg = wz_funcs.rmvRP()
-            await message.channel.send(rpmsg)
-        if message.content == '!wz setRP':
-            rpmsg = wz_funcs.setRP()
-            await message.channel.send(rpmsg)
+        #wz match single record test
+        if message.content == '!wz recTest':
+            channel = client.get_channel(RECORD_CHANNEL_ID)
+            if channel is None:
+                print("Channel not found. Check your ID or bot's permissions.")
+                await client.close()
+                return
 
+            print(f"Reading most recent message from: #{channel.name}")
+            await message.channel.send("Reading messages from: #" + channel.name + "\n")
+            # Fetch all messages (as many as allowed)
+            async for message in channel.history(limit=1, oldest_first=False):
+                wz_funcs.recordTester(message,LOGFILE)
 
     #ignore all other messages
     else:
