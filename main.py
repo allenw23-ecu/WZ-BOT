@@ -61,7 +61,7 @@ async def on_message(message):
                 return
 
             print(f"Reading most recent message from: #{channel.name}")
-            await message.channel.send("Reading messages from: #" + channel.name + "\n")
+            await message.channel.send("Reading most recent message from: #" + channel.name + "\n")
             # Fetch all messages (as many as allowed)
             async for message in channel.history(limit=1, oldest_first=False):
                 wz_funcs.recordTester(message,LOGFILE)
