@@ -20,6 +20,8 @@ Skirmish
 Supremacy
 Extraction
 Aerial Superiority
+Strike
+Final Strike
 +++
 Igneous
 Sharen

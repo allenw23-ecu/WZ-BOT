@@ -8,7 +8,7 @@ matchTypes = []
 MCOUNT = 0
 
 class match:
-    def __init__(self,matchID, factionarray, rparray, date, gamemap, gametype, clvl, atkers, player_death_arr, unit_death_arr,supply,ships):
+    def __init__(self,matchID, factionarray, rparray, date, gamemap, gametype, clvl, atkers, player_death_arr, unit_death_arr,supply,ships,procs):
         self.matchID = matchID
         self.facarr = factionarray
         self.rparr = rparray
@@ -21,6 +21,7 @@ class match:
         self.unit_death_arr = unit_death_arr
         self.supply = supply
         self.ships = ships
+        self.procs = procs
 
 class capship:
     def __init__(self,matchID,faction_arr_pos,name,status):
@@ -28,6 +29,21 @@ class capship:
         self.faction_arr_pos = faction_arr_pos
         self.name = name
         self.status = status
+
+class sec_proc:
+    def __init__(self,matchID,title,faction,points,additionalInfo):
+        self.matchID = matchID
+        self.title = title
+        self.faction = faction
+        self.points = points
+        self.additionalInfo = additionalInfo
+
+class tactician_instance:
+    def __init__(self,matchID,fac,status):
+        self.matchID = matchID
+        self.status = status
+        self.fac = fac
+
 
 def loadContentLists():
     with open('content.txt', 'r') as f:
@@ -50,6 +66,23 @@ def loadContentLists():
     print(str(matchTypes))
     print(str(gamemaps))
 
+def print_sec_proc(sec_proc):
+    s = sec_proc
+    print(s.matchID)
+    print(s.title)
+    print(s.faction)
+    print(s.points)
+    print(s.additionalInfo)
+
+def print_capship(capship_obj):
+    cs = capship_obj
+    text = "CAPSHIP = "
+    text += cs.matchID + ", "
+    text += cs.title + ", "
+    text += cs.faction + ", "
+    text += cs.points + ", "
+    text += cs.additionalInfo
+
 def faction_detector(involvedfactions, line):
     invF = involvedfactions
     n = line
@@ -60,7 +93,28 @@ def faction_detector(involvedfactions, line):
         if char == " ":
             counter = 0
             for i in invF:
+                print("|"+i+"|")
                 if word.strip().replace("-"," ") == i:
+                    pos = counter
+                    return pos
+                else:
+                    counter += 1
+    if pos == -1:
+        print("Error: Faction Not Detected --- " + line)
+
+        return -1
+
+def faction_detector_all(line):
+    invF = factions
+    n = line
+    pos = -1
+
+    word = ""
+    for char in n:
+        if char == " ":
+            counter = 0
+            for i in invF:
+                if word.strip().replace("-", " ") == i:
                     pos = counter
                     return pos
                 else:
@@ -99,7 +153,6 @@ def msgDecoderFail(msg, file,note):
     return
 
 def msgDecoder(msg, file):
-    from datetime import datetime
 
     print("decoding msg..")
     filename=file
@@ -117,6 +170,7 @@ def msgDecoder(msg, file):
     inv_fac_u_death = []
     supply = []
     capships = []
+    sec_procs = []
 
     date = ""
     gamemap = ""
@@ -174,7 +228,9 @@ def msgDecoder(msg, file):
                         gamemap = word.strip().replace(".", "")
                         print("GAMEMAP DETECTED")
                         word = ""
+                        part = 5
     #error checking
+    print("FAIL 1 TEST ATTEMPT")
     if matchtype == "" or date == "" or gamemap == "" or involvedfactions == []:
         print("FAIL 1")
         print("MATCHTYPE= " + matchtype)
@@ -183,33 +239,36 @@ def msgDecoder(msg, file):
         print("INVOLVEDFACTIONS= " + str(involvedfactions))
         msgDecoderFail(msg, filename, "FAIL 1")
         return
+    print("FAIL 1 TEST PASSED")
 
     # Parse lines after initial
     # initialize arrays
-    init_count = 0
-    for i in involvedfactions:
-        supply[init_count] = 0
-        inv_fac_p_death[init_count] = 0
-        inv_fac_u_death[init_count] = 0
-        involvedfactions_rp[init_count] = 0
+    print("INIT INV FAC ARRAY ATTEMPT")
+    init_count = len(involvedfactions)
 
-        init_count += 1
+    supply = [0]*init_count
+    inv_fac_p_death = [0]*init_count
+    inv_fac_u_death = [0]*init_count
+    involvedfactions_rp = [0]*init_count
+    print("INIT INV FAC ARRAY PASSED")
 
     for line in lines[1:]:
         # Conflict level
+        print("checking clvl..")
         if "Conflict level:" in line:
             print("CONFLICT LEVEL DETECTED")
             try:
-                conflictlvl = int(line.strip().split(":")[-1])
+                conflictlvl = int(line.replace("Conflict level:").strip())
             except:
                 conflictlvl = 0
 
         # RP and suffered
         if "RP and suffered " in line:
+            print("RP and SUFFERING DETECTED")
             # initialize involvedfactions_rp array so its same size as involvedfactions
             for i in range(len(involvedfactions)):
                 involvedfactions_rp += " "
-
+            print("...rp array init")
             word2 = ""
             rpgain = 1
             invfac_arr_index = 0
@@ -219,23 +278,35 @@ def msgDecoder(msg, file):
                 word2 += char
                 if char == " ":
                     print(word2)
+                    # read faction name for line
                     if part2 == 0:
-                        counter = 0
-                        for i in involvedfactions:
-                            if i == word2.strip().replace("-"," "):
-                                arrpos_confirmed = counter
-                                part2 = 1
-                                word2 = ""
-                            else:
-                                print("|" + involvedfactions[counter] + "| != |" + word2 + "|")
-                            counter += 1
+                        word2 = word2.strip().replace("-"," ")
+                        if word2 in factions and word2 not in involvedfactions:
+                            # this is to handle that one time raizao profiteered an asset
+                            # for someone, and the asset survived, but it spawned mobs
+                            # and the mobs died, so the mob deaths were marked in records
+                            print("fake faction")
+                            part2 = 6
+                        else:
+                            counter = 0
+                            for i in involvedfactions:
+                                if i == word2:
+                                    arrpos_confirmed = counter
+                                    part2 = 1
+                                    word2 = ""
+                                else:
+                                    print("|" + involvedfactions[counter] + "| != |" + word2 + "|")
+                                counter += 1
+                    # determine RP change
                     elif part2 == 1:
+                        print("..faction detected, checking loss/gain")
                         if word2.strip() == "lost":
                             rpgain = 0
                         part2 = 2
                         print("part2 == 1 ... " + word)
                         word2 = ""
                     elif part2 == 2:
+                        print("...loss/gain detected, checking value")
                         word2 = word2.strip()
                         if rpgain == 0:
                             word2 = "-" + word2
@@ -244,11 +315,14 @@ def msgDecoder(msg, file):
                         print("part2 == 3, added to rp array ... " + str(involvedfactions_rp[arrpos_confirmed]))
                         word2 = ""
                         part2 = 3
+                    # determine casualties
                     elif part2 == 3:
+                        print("...RP value detected, cleansing data")
                         if word2.strip() == "RP and suffered":
                             word2 = ""
                             part2 = 4
                     elif part2 == 4:
+                        print("...data cleansed, detecting player deaths")
                         #player casualties
                         if "suffered no casualties" in line:
                             word2 = "0"
@@ -256,6 +330,7 @@ def msgDecoder(msg, file):
                         word2 = ""
                         part2 = 5
                     elif part2 == 5:
+                        print("...player deaths detected, detecting unit deaths")
                         #unit casualties
                         if "suffered no casualties" in line:
                             word2 = "0"
@@ -271,20 +346,28 @@ def msgDecoder(msg, file):
                             word2 = ""
                             print("No Unit Casualties")
                             part2 = 6
+                    elif part2 == 6:
+                        print("'rp and suffering' decipher complete ")
 
         #supply drop and capshit handling
         # supply drop handling
+        # uses full 'faction' array to account for 'cooperation' secondary alignment
+        # initialize supply array
+        sup_init_counter = len(factions)
+        supply = [0]*sup_init_counter
+        print("supply array init successful")
+
         # 1 supply drop
         if "deployed a Supply Drop" in line:
-            pos = faction_detector(involvedfactions,line)
+            pos = faction_detector_all(line)
             supply[pos] = 1
         # >1 supply drop
-        if "deployed two Supply Drops" in line:
-            pos = faction_detector(involvedfactions, line)
+        elif "deployed two Supply Drops" in line:
+            pos = faction_detector_all(line)
             supply[pos] = 2
-        if "deployed" and "Supply Drops" in line:
-            pos = faction_detector(involvedfactions, line)
-            fac = involvedfactions[pos]
+        elif "deployed" and "Supply Drops" in line:
+            pos = faction_detector_all(line)
+            fac = factions[pos]
             temp_line = line
             temp_line = temp_line.replace(fac,"").strip().replace("deployed","").strip()
             temp_word = ""
@@ -303,41 +386,92 @@ def msgDecoder(msg, file):
             temp_ship = capship(matchID,pos,name,status)
             capships += temp_ship
 
-        if "deployed and lost a Capitol Ship" in line:
+        elif "deployed and lost a Capitol Ship" in line:
             pos = faction_detector(involvedfactions, line)
             status = "destroyed"
             name = detect_capship_name(line)
             temp_ship = capship(matchID, pos, name, status)
             capships += temp_ship
 
+        # tactician and draft handling ***
+        if "Tactician" in line:
+            pos = faction_detector(involvedfactions, line)
+            if "lost a Tactician" in line:
+                temp_tact = tactician_instance(matchID,involvedfactions[pos], "Lost")
+            elif "a Tactician" in line:
+                temp_tact = tactician_instance(matchID,involvedfactions[pos], "Survived")
+            else:
+                print("Unable to parse Tactician Line: " + line)
+
+
+
         # *** Secondary Alignment Handling here ***
+        # creates a sec_proc object, then adds to the sec_procs array
         # Elegance
         if "Elegance" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID,"Elegance",involvedfactions[pos],"1","None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Determination
         if "determination" in line:
-            print("test")
+            temp_line = line.replace("Through sheer determination, ","")
+            pos = faction_detector(involvedfactions, temp_line)
+            temp_sec = sec_proc(matchID,"Determination",involvedfactions[pos],"1","None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Cruelty
         if "Cruelty" in line:
-            print("test")
+            temp_line = line.replace("Due to the Cruelty of ","")
+            pos = faction_detector(involvedfactions, temp_line)
+            if "Power." in line:
+                temp_sec = sec_proc(matchID,"Cruelty",involvedfactions[pos],"1","None")
+            else:
+                temp_line = temp_line.replace(involvedfactions[pos],"").replace(", they stole and additional point of Relative Power from ","").replace(".","").strip()
+                pos2 = faction_detector(involvedfactions, temp_line)
+                temp_sec = sec_proc(matchID,"Cruelty",involvedfactions[pos2],"1",involvedfactions[pos2])
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Justice
         if "Justice" in line:
-            print("test")
+            temp_line = line.replace("In an act of Justice, ","")
+            pos = faction_detector(involvedfactions, temp_line)
+            temp_line = temp_line.replace(involvedfactions[pos],"").replace("stole an additional point of Relative Power from ","").replace(".","").strip()
+            pos2 = faction_detector(involvedfactions, temp_line)
+            temp_sec = sec_proc(matchID,"Justice",involvedfactions[pos],"1",involvedfactions[pos2])
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Order
         if "Order of Valencia" in line:
-            print("test")
+            temp_line = line.replace("By defeating ","")
+            pos2 = faction_detector(involvedfactions, temp_line)
+            temp_line = temp_line.replace(involvedfactions[pos2],"").replace(",","").strip()
+            pos = faction_detector(involvedfactions, temp_line)
+            if "gained one less" in line:
+                temp_sec = sec_proc(matchID,"Order",involvedfactions[pos],"-1",involvedfactions[pos2])
+            else:
+                temp_sec = sec_proc(matchID,"Order",involvedfactions[pos],"1",involvedfactions[pos2])
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Desperation
         if "Desperation" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID,"Desperation",involvedfactions[pos],"-1","None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Interventionism
         if "intervened" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID, "Intervention", involvedfactions[pos], "0", "None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
+
 
         # Cooperation - No MSG in record
         #if "" in line:
@@ -345,15 +479,30 @@ def msgDecoder(msg, file):
 
         # Commitment
         if "due to overcommitment" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID, "Commitment", involvedfactions[pos], "-1", "None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Pride
         if "due to their Pride" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            if "lost an additional point of Relative Power due to their pride" in line:
+                temp_sec = sec_proc(matchID,"Pride",involvedfactions[pos],"-1", "None")
+            else:
+                temp_sec = sec_proc(matchID,"Pride",involvedfactions[pos],"1", "None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Vengence
         if "due to their rivalry with" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_line = line
+            temp_line = temp_line.replace(involvedfactions[pos],"").replace("gained 1 RP due to their rivalry with","").strip()
+            pos2 = faction_detector(involvedfactions, temp_line)
+            temp_sec = sec_proc(matchID,"Vengeance",involvedfactions[pos],"-1", involvedfactions[pos2])
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Unbound - never before used
         #if "" in line:
@@ -361,15 +510,32 @@ def msgDecoder(msg, file):
 
         # Enlightenment
         if "their Enlightenment" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID, "Enlightenment", involvedfactions[pos], "1", "None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Scavenging
         if "scavenged enough items" in line:
-            print("test")
+            pos = faction_detector(involvedfactions, line)
+            temp_sec = sec_proc(matchID, "Scavenging", involvedfactions[pos], "1", "None")
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
 
         # Profiteering
         if "Profiteering" in line:
+            # profiteering is different from all the others in this list
+            # by definition, involves a faction not in involvedfactions
             print("test")
+            temp_line = line
+            temp_line = temp_line.replace("Through Profiteering,","")
+            pos_all = faction_detector_all(line)
+            temp_line = temp_line.replace(factions[pos_all],"").replace("stole a point of Relative Power from","").replace(".","").strip()
+            pos2 = faction_detector(involvedfactions,line)
+            temp_sec = sec_proc(matchID,"Profiteering",factions[pos_all],"1", involvedfactions[pos2])
+            sec_procs += temp_sec
+            print_sec_proc(temp_sec)
+
 
         # Red Lightning - no msg yet
         #if "" in line:
@@ -379,7 +545,7 @@ def msgDecoder(msg, file):
         #if "" in line:
             #print("test")
 
-        # Storm Clouds (are all capship deployments in the record?
+        # Storm Clouds (are all capship deployments in the record?)
         if "Storm Clouds" in line:
             print("test")
 
@@ -391,11 +557,13 @@ def msgDecoder(msg, file):
         print("INVOLVEDFACTIONS_RP = " + str(involvedfactions_rp) + "| len =" + str(len(involvedfactions_rp)))
         msgDecoderFail(msg, filename,"FAIL2")
         return
+
+
     print("MSG DECODED")
     #print("INFO" + matchtype + " " + date + " " + gamemap + " " + involvedfactions + " " + involvedfactions_rp  + " " + conflictlvl + " " + atks)
 
 
-    return match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships)
+    return match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships,sec_procs)
 
 
 def matchExport(match):
@@ -439,7 +607,7 @@ def recorder (msg,file):
 
 def recordTester(msg,file):
     m = msgDecoder(msg,file)
-    print("\n\nRECORD TEST\n")
+    print("\n\n*****\n\nRECORD TEST\n")
     print("MatchID: " + m.matchID)
     print("Date: " + m.date)
     print("Map: " + m.gmap)
@@ -451,5 +619,22 @@ def recordTester(msg,file):
     print("Deaths: " + str(m.player_death_arr))
     print("units: " + str(m.unit_death_arr))
     print("supply:" + str(m.supply))
+
+    # print capships
+    counter = 0
+    for i in m.ships:
+        print_capship(m.ships[counter])
+        counter += 1
+
+    # print secondary procs
+    counter = 0
+    for i in m.procs:
+        print_sec_proc(m.procs[counter])
+        counter += 1
+
+    #print tact
+
+
+
 
 

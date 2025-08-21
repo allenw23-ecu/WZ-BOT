@@ -49,6 +49,7 @@ async def on_message(message):
             print(f"Reading messages from: #{channel.name}")
             await message.channel.send("Reading messages from: #" + channel.name + "\n")
             # Fetch all messages (as many as allowed)
+            # add exception logic from recTest HERE ***
             async for message in channel.history(limit=None, oldest_first=True):
                 wz_funcs.recorder(message,LOGFILE)
 
@@ -61,10 +62,33 @@ async def on_message(message):
                 return
 
             print(f"Reading most recent message from: #{channel.name}")
-            await message.channel.send("Reading most recent message from: #" + channel.name + "\n")
+            await message.channel.send("RECORD PARSER TEST: most recent message from: #" + channel.name + "\n")
             # Fetch all messages (as many as allowed)
             async for message in channel.history(limit=1, oldest_first=False):
-                wz_funcs.recordTester(message,LOGFILE)
+                try:
+                    if "Conflict level:" in message.content and "This Strike was aborted" not in message.content:
+                        wz_funcs.recordTester(message,LOGFILE)
+                except Exception as e:
+                    wz_funcs.msgDecoderFail(message,LOGFILE,"main.py record exception handling")
+
+        #wz match full channel record test
+        if message.content == '!wz recTestFull':
+            channel = client.get_channel(RECORD_CHANNEL_ID)
+            if channel is None:
+                print("Channel not found. Check your ID or bot's permissions.")
+                await client.close()
+                return
+
+            print(f"Reading most recent message from: #{channel.name}")
+            await message.channel.send("RECORD PARSER TEST: all messages in: #" + channel.name + "\n")
+            # Fetch all messages (as many as allowed)
+            async for message in channel.history(limit=None, oldest_first=True):
+                try:
+                    if "Conflict level:" in message.content and "This Strike was aborted" not in message.content:
+                        wz_funcs.recordTester(message, LOGFILE)
+                except Exception as e:
+                    wz_funcs.msgDecoderFail(message, LOGFILE, "main.py record exception handling")
+
 
     #ignore all other messages
     else:
