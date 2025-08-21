@@ -94,6 +94,9 @@ def faction_detector(involvedfactions, line):
             counter = 0
             for i in invF:
                 print("|"+i+"|")
+                if "Halla" in line and "Invisible Kingdom" not in line:
+                    # fix for when vanilla just writes Halla in records instead of the full name
+                    word = "Invisible Kingdom Halla"
                 if word.strip().replace("-"," ") == i:
                     pos = counter
                     return pos
@@ -112,6 +115,9 @@ def faction_detector_all(line):
     word = ""
     for char in n:
         if char == " ":
+            if "Halla" in line and "Invisible Kingdom" not in line:
+                # fix for when vanilla just writes Halla in records instead of the full name
+                word = "Invisible Kingdom Halla"
             counter = 0
             for i in invF:
                 if word.strip().replace("-", " ") == i:
@@ -128,13 +134,16 @@ def detect_capship_name(line):
     # return "name"
     in_para = False
     name_holder = ""
-    for char in line:
-        if char == "(":
-            in_para = True
-        if char == ")":
-            in_para = False
-        else:
-            name_holder += char
+    if "(" not in line:
+        name_holder = "Unknown"
+    else:
+        for char in line:
+            if char == "(":
+                in_para = True
+            if char == ")":
+                in_para = False
+            else:
+                name_holder += char
     name_holder = name_holder.strip().replace(".","")
     print("capship name: " + name_holder)
     return name_holder
@@ -201,8 +210,12 @@ def msgDecoder(msg, file):
                 elif word.strip() == "against":
                     atks = facCount
                     word = ""
-                elif word.strip() == "during":
+                elif word.strip() == "during" or word.strip() == "on" or word.strip() == "between":
+
                     part = 2
+                    word = ""
+                elif word.strip() == "in":
+                    # error handling for a specific pair of old as records with unclear date and "in between" phrasing
                     word = ""
                 else:
                     for fac in factions:
@@ -258,7 +271,7 @@ def msgDecoder(msg, file):
         if "Conflict level:" in line:
             print("CONFLICT LEVEL DETECTED")
             try:
-                conflictlvl = int(line.replace("Conflict level:").strip())
+                conflictlvl = int(line.replace("Conflict level:","").strip())
             except:
                 conflictlvl = 0
 
@@ -280,7 +293,7 @@ def msgDecoder(msg, file):
                     print(word2)
                     # read faction name for line
                     if part2 == 0:
-                        word2 = word2.strip().replace("-"," ")
+                        word2 = word2.replace("-"," ")
                         if word2 in factions and word2 not in involvedfactions:
                             # this is to handle that one time raizao profiteered an asset
                             # for someone, and the asset survived, but it spawned mobs
@@ -290,7 +303,7 @@ def msgDecoder(msg, file):
                         else:
                             counter = 0
                             for i in involvedfactions:
-                                if i == word2:
+                                if i == word2.strip():
                                     arrpos_confirmed = counter
                                     part2 = 1
                                     word2 = ""
@@ -550,7 +563,7 @@ def msgDecoder(msg, file):
             print("test")
 
 
-    if conflictlvl == 0 or involvedfactions_rp == [] or involvedfactions_rp == [] or len(involvedfactions_rp) == len(involvedfactions):
+    if conflictlvl == 0 or involvedfactions_rp == [] or involvedfactions_rp == [] or len(involvedfactions_rp) != len(involvedfactions):
         print("FAIL 2")
         print("CONFLICT LEVEL = " + str(conflictlvl))
         print("INVOLVEDFACTIONS = " + str(involvedfactions) + "| len =" + str(len(involvedfactions)))
@@ -563,8 +576,8 @@ def msgDecoder(msg, file):
     #print("INFO" + matchtype + " " + date + " " + gamemap + " " + involvedfactions + " " + involvedfactions_rp  + " " + conflictlvl + " " + atks)
 
 
-    return match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships,sec_procs)
-
+    m = match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships,sec_procs)
+    return m
 
 def matchExport(match):
     gc = gspread.service_account(filename='mc-warzone-bot-spreadsheet-0ebb2db0c8a7.json')
@@ -601,14 +614,14 @@ def matchExport(match):
 
     return
 
-def recorder (msg,file):
+def recorder (msg, file):
     m = msgDecoder(msg,file)
     matchExport(m)
 
-def recordTester(msg,file):
-    m = msgDecoder(msg,file)
+def recordTester(msg, file):
+    m = msgDecoder(msg, file)
     print("\n\n*****\n\nRECORD TEST\n")
-    print("MatchID: " + m.matchID)
+    print("MatchID: " + str(m.matchID))
     print("Date: " + m.date)
     print("Map: " + m.gmap)
     print("Type: " + m.gtype)
@@ -633,6 +646,9 @@ def recordTester(msg,file):
         counter += 1
 
     #print tact
+
+
+    print("\n\n\n")
 
 
 
