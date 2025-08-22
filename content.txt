@@ -3,7 +3,7 @@ Shuriya
 Invisible Kingdom Halla
 PRISM
 ORISTAR
-Excaliber Defense
+Excalibur Defense
 Rainbow Legion
 Lightning Angel Republic
 Air Tribe
@@ -16,6 +16,7 @@ Lordborne
 Assault
 Citadel Assault
 Irregular Assault
+Irregular Citadel Assault
 Skirmish
 Supremacy
 Extraction
@@ -23,6 +24,8 @@ Aerial Superiority
 Strike
 Final Strike
 +++
+Deep Space
+Molten
 Igneous
 Sharen
 Deepstone Caverns

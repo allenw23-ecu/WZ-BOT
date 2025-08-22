@@ -69,7 +69,7 @@ async def on_message(message):
                     if "Conflict level:" in message.content and "This Strike was aborted" not in message.content:
                         wz_funcs.recordTester(message,LOGFILE)
                 except Exception as e:
-                    wz_funcs.msgDecoderFail(message,LOGFILE,"main.py record exception handling")
+                    wz_funcs.msgDecoderFail(message,LOGFILE,"main.py record exception handling: "+str(e))
 
         #wz match full channel record test
         if message.content == '!wz recTestFull':
@@ -87,7 +87,7 @@ async def on_message(message):
                     if "Conflict level:" in message.content and "This Strike was aborted" not in message.content:
                         wz_funcs.recordTester(message, LOGFILE)
                 except Exception as e:
-                    wz_funcs.msgDecoderFail(message, LOGFILE, "main.py record exception handling")
+                    wz_funcs.msgDecoderFail(message, LOGFILE, "main.py record exception handling: " + str(e))
 
 
     #ignore all other messages
