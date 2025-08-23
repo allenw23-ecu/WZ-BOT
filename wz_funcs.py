@@ -10,7 +10,7 @@ matchTypes = []
 MCOUNT = 0
 
 class match:
-    def __init__(self,matchID, factionarray, rparray, date, gamemap, gametype, clvl, atkers, player_death_arr, unit_death_arr,supply,ships,procs):
+    def __init__(self,matchID, factionarray, rparray, date, gamemap, gametype, clvl, atkers, player_death_arr, unit_death_arr,supply,ships,procs,tact):
         self.matchID = matchID
         self.facarr = factionarray
         self.rparr = rparray
@@ -24,6 +24,7 @@ class match:
         self.supply = supply
         self.ships = ships
         self.procs = procs
+        self.tact = tact
 
 class capship:
     def __init__(self,matchID,faction_arr_pos,name,status):
@@ -205,6 +206,8 @@ def msgDecoder(msg, file):
     supply = []
     capships = []
     sec_procs = []
+    tacts = []
+
 
     date = ""
     gamemap = ""
@@ -480,14 +483,45 @@ def msgDecoder(msg, file):
         # tactitian
         if "Tactician" in line:
             pos = faction_detector(involvedfactions, line)
+            temp_tact2 = tactician_instance(matchID, involvedfactions[pos], "NULL")
             if "lost a Tactician" in line:
                 temp_tact = tactician_instance(matchID,involvedfactions[pos], "Lost")
             elif "a Tactician" in line:
                 temp_tact = tactician_instance(matchID,involvedfactions[pos], "Survived")
+            elif "two Tacticians" in line:
+                if "losing one" in line or "lost one" in line:
+                    temp_tact=tactician_instance(matchID,involvedfactions[pos], "Lost")
+                    temp_tact2=tactician_instance(matchID,involvedfactions[pos], "Survived")
+                elif "lost two" in line:
+                    temp_tact = tactician_instance(matchID, involvedfactions[pos], "Lost")
+                    temp_tact2 = tactician_instance(matchID, involvedfactions[pos], "Lost")
+                else:
+                    temp_tact = tactician_instance(matchID, involvedfactions[pos], "Survived")
+                    temp_tact2 = tactician_instance(matchID, involvedfactions[pos], "Survived")
             else:
                 print("Unable to parse Tactician Line: " + line)
+                temp_tact =tactician_instance(matchID,involvedfactions[pos], "ERROR!!!(tact)")
+            #add to tact array
+            tacts.append(temp_tact)
+            if temp_tact2.status != "NULL":
+                tacts.append(temp_tact2)
 
         # drafting
+        if 'drafted' in line:
+            pos = faction_detector(involvedfactions, line)
+            temp_tact2 = tactician_instance(matchID, involvedfactions[pos], "NULL")
+            if "drafted an" in line:
+                temp_tact = tactician_instance(matchID, involvedfactions[pos], "Draft")
+            elif "drafted two" in line:
+                temp_tact = tactician_instance(matchID, involvedfactions[pos], "Draft")
+                temp_tact2 = tactician_instance(matchID, involvedfactions[pos], "Draft")
+            else:
+                print("Unable to parse Tactician Line: " + line)
+                temp_tact = tactician_instance(matchID, involvedfactions[pos], "ERROR!!!(draft)")
+            # add to tact array
+            tacts.append(temp_tact)
+            if temp_tact2.status != "NULL":
+                tacts.append(temp_tact2)
 
 
 
@@ -652,7 +686,7 @@ def msgDecoder(msg, file):
     #print("INFO" + matchtype + " " + date + " " + gamemap + " " + involvedfactions + " " + involvedfactions_rp  + " " + conflictlvl + " " + atks)
 
 
-    m = match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships,sec_procs)
+    m = match(matchID,involvedfactions, involvedfactions_rp, date, gamemap, matchtype, conflictlvl, atks,inv_fac_p_death,inv_fac_u_death, supply,capships,sec_procs,tacts)
     return m
 
 def matchExport(match):
@@ -678,6 +712,7 @@ def matchExport(match):
     sup = m.supply
     ship = m.ships
     procs = m.procs
+    tacts = m.tacts
 
     export_arr = [mID,date,gamemap,gametype,clvl]
     counter = 0
@@ -686,7 +721,6 @@ def matchExport(match):
         export_arr.append(rparr[counter])
         export_arr.append(pda[counter])
         export_arr.append(uda[counter])
-
         if counter < atks:
             export_arr.append("atk")
         else:
@@ -700,40 +734,58 @@ def matchExport(match):
     worksheet.insert_row(export_arr)
 
     # supply drops sheet export
-    worksheet = spreadsheet.worksheet("Supply Drops")
-    counter = 0
-    for i in sup:
-        export_arr2 = []
-        export_arr2.append(m.matchID)
-        export_arr2.append(factions[sup[counter]])
-        worksheet.insert_row(export_arr2)
+    if sup != []:
+        worksheet = spreadsheet.worksheet("Supply Drops")
+        j = 0
+        for i in sup:
+            export_arr2 = [j]
+            export_arr2.append(m.matchID)
+            export_arr2.append(factions[sup[counter]])
+            worksheet.insert_row(export_arr2)
+            j += 1
 
     # cap ship sheet export
     # cap ship components = matchID,faction_arr_pos,name,status
-    worksheet = spreadsheet.worksheet("Capitol Ship")
-    counter = 0
-    for i in ship:
-        export_arr3 = []
-        sh = ship[i]
-        export_arr3.append(sh.mactchId)
-        export_arr3.append(factionarray[sh.faction])
-        export_arr3.append(sh.name)
-        export_arr3.append(sh.status)
-        worksheet.insert_row(export_arr3)
+    if ship != []:
+        worksheet = spreadsheet.worksheet("Capitol Ship")
+        j = 0
+        for i in ship:
+            export_arr3 = []
+            sh = ship[j]
+            export_arr3.append(sh.mactchId)
+            export_arr3.append(factionarray[sh.faction])
+            export_arr3.append(sh.name)
+            export_arr3.append(sh.status)
+            worksheet.insert_row(export_arr3)
+            j += 1
 
     # secondary alignment procs export
     # secproc components = matchID,title,faction,points,additionalInfo
-    worksheet = spreadsheet.worksheet("Sec-alignment Procs")
-    counter = 0
-    for i in procs:
-        export_arr4 = []
-        p = procs[i]
-        export_arr4.append(p.matchID)
-        export_arr4.append(p.faction)
-        export_arr4.append(p.title)
-        export_arr4.append(p.points)
-        export_arr4.append(p.additionalInfo)
-        worksheet.insert_row(export_arr4)
+    if procs != []:
+        worksheet = spreadsheet.worksheet("Sec-alignment Procs")
+        j = 0
+        for i in procs:
+            export_arr4 = []
+            p = procs[j]
+            export_arr4.append(p.matchID)
+            export_arr4.append(p.faction)
+            export_arr4.append(p.title)
+            export_arr4.append(p.points)
+            export_arr4.append(p.additionalInfo)
+            worksheet.insert_row(export_arr4)
+            j += 1
+
+    # tact instances export
+    if tacts != []:
+        worksheet = spreadsheet.worksheet("Tact & Draft")
+        j = 0
+        for i in tacts:
+            export_arr5 = []
+            t = tacts[j]
+            export_arr5.append(t.matchID)
+            export_arr5.append(t.faction)
+            export_arr5.append(t.status)
+            j += 1
 
     return
 
