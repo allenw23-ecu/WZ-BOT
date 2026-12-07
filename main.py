@@ -4,7 +4,7 @@ import faction
 import asset
 from wz_funcs import matchExport, msgDecoder, fail_log_init
 
-DISCORD_TOKEN = "MTQwNzE3NjU0NjI4MzY4ODEwMQ.GlXPc-.y78fFHP8HJiV3mA4_DtC7wXubwMZD7pnNgU2ro"
+DISCORD_TOKEN = ""
 RECORD_CHANNEL_ID = 799556369929207828
 LOGFILE = fail_log_init()
 # initialise content lists
